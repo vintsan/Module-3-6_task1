@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="ru">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, user-scalable=no, initial-scale=1.0, maximum-scale=1.0, minimum-scale=1.0">
+  <meta http-equiv="X-UA-Compatible" content="ie=edge">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-1BmE4kWBq78iYhFldvKuhfTAU6auU8tT94WrHftjDbrCEXSU1oBoqyl2QvZ6jIW3" crossorigin="anonymous">
+  <title>
+    <%= title %> — Заявки
+  </title>
+</head>
+
+<body>
+
+  <%- include('./partials/user-header') %>
+
+  <div class="container">
+    <h1 class="my-4">Заявки</h1>
+
+    <form method="GET" action="/requests" class="mb-3">
+      <div class="input-group">
+        <input type="text" class="form-control" name="search" placeholder="Поиск по ФИО, телефону или проблеме..." value="<%= search %>">
+        <button class="btn btn-primary" type="submit">Поиск</button>
+      </div>
+    </form>
+
+    <table class="table table-striped">
+      <thead>
+        <tr>
+          <th>
+            <a href="?sort=createdAt&order=<%= sort === 'createdAt' && order === 'asc' ? 'desc' : 'asc' %>&search=<%= search %>&page=1" style="text-decoration:none;color:inherit;">
+              Дата отправки <%= sort === 'createdAt' ? (order === 'asc' ? '▲' : '▼') : '' %>
+            </a>
+          </th>
+          <th>
+            <a href="?sort=fullName&order=<%= sort === 'fullName' && order === 'asc' ? 'desc' : 'asc' %>&search=<%= search %>&page=1" style="text-decoration:none;color:inherit;">
+              ФИО <%= sort === 'fullName' ? (order === 'asc' ? '▲' : '▼') : '' %>
+            </a>
+          </th>
+          <th>
+            <a href="?sort=phone&order=<%= sort === 'phone' && order === 'asc' ? 'desc' : 'asc' %>&search=<%= search %>&page=1" style="text-decoration:none;color:inherit;">
+              Номер телефона <%= sort === 'phone' ? (order === 'asc' ? '▲' : '▼') : '' %>
+            </a>
+          </th>
+          <th>Проблема</th>
+        </tr>
+      </thead>
+      <tbody>
+        <% if (requests.length) { %>
+          <% requests.forEach(function(r) { %>
+          <tr>
+            <td><%= r.formattedDate %></td>
+            <td><%= r.fullName %></td>
+            <td><%= r.phone %></td>
+            <td><%= r.problem || '-' %></td>
+          </tr>
+          <% }) %>
+        <% } else { %>
+          <tr><td colspan="4" class="text-center">Заявок не найдено</td></tr>
+        <% } %>
+      </tbody>
+    </table>
+
+    <% if (totalPages > 1) { %>
+    <nav>
+      <ul class="pagination">
+        <% if (page > 1) { %>
+        <li class="page-item">
+          <a class="page-link" href="?page=<%= page - 1 %>&sort=<%= sort %>&order=<%= order %>&search=<%= search %>">Назад</a>
+        </li>
+        <% } %>
+        <% for (let i = 1; i <= totalPages; i++) { %>
+        <li class="page-item <%= i === page ? 'active' : '' %>">
+          <a class="page-link" href="?page=<%= i %>&sort=<%= sort %>&order=<%= order %>&search=<%= search %>"><%= i %></a>
+        </li>
+        <% } %>
+        <% if (page < totalPages) { %>
+        <li class="page-item">
+          <a class="page-link" href="?page=<%= page + 1 %>&sort=<%= sort %>&order=<%= order %>&search=<%= search %>">Вперёд</a>
+        </li>
+        <% } %>
+      </ul>
+    </nav>
+    <% } %>
+  </div>
+
+  <script src="/app.js"></script>
+</body>
+
+</html>
